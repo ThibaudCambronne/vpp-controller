@@ -115,7 +115,7 @@ def formulate_vpp_problem(
     V = cp.Variable((n_nodes, n_time), name="V_{i,t}")
 
     delta_P = cp.Variable((n_nodes, n_time), name="delta^P_{i,t}")
-    delta_Q = cp.Variable((n_nodes, n_time), name="delta^Q_{i,t}")
+    # delta_Q = cp.Variable((n_nodes, n_time), name="delta^Q_{i,t}")
 
     P_ch = cp.Variable((n_nodes, n_time), nonneg=True, name="P^{ch}_{j,t}")
     P_dis = cp.Variable((n_nodes, n_time), nonneg=True, name="P^{dis}_{j,t}")
@@ -225,7 +225,7 @@ def formulate_vpp_problem(
     constraints["active_power_balance"].append(p[root_node_idx, :] == root_out_P)
     constraints["reactive_power_balance"].append(q[root_node_idx, :] == root_out_Q)
     constraints["delta_limits"].append(delta_P[root_node_idx, :] == 0.0)
-    constraints["delta_limits"].append(delta_Q[root_node_idx, :] == 0.0)
+    # constraints["delta_limits"].append(delta_Q[root_node_idx, :] == 0.0)
 
     # Non-root nodes: one incoming edge, zero or more outgoing edges.
     for node in node_ids:
@@ -249,8 +249,8 @@ def formulate_vpp_problem(
         # Elastic demand limits: curtailment only (delta_P in [-l_P, 0])
         constraints["delta_limits"].append(delta_P[j_idx, :] >= -l_P[j_idx, :])
         constraints["delta_limits"].append(delta_P[j_idx, :] <= P_dis[j_idx, :])
-        constraints["delta_limits"].append(delta_Q[j_idx, :] >= -l_Q[j_idx, :])
-        constraints["delta_limits"].append(delta_Q[j_idx, :] <= 0)
+        # constraints["delta_limits"].append(delta_Q[j_idx, :] >= -l_Q[j_idx, :])
+        # constraints["delta_limits"].append(delta_Q[j_idx, :] <= 0)
 
         # Active power balance (1)
         constraints["active_power_balance"].append(
@@ -274,7 +274,7 @@ def formulate_vpp_problem(
                 - Q_batt[j_idx, :]
                 + xij * L_e[e_in, :]
                 + children_Q
-                + delta_Q[j_idx, :]
+                # + delta_Q[j_idx, :]
             )
         )
 
@@ -317,7 +317,7 @@ def formulate_vpp_problem(
     # Objective
     # -------------------------------------------------------------------------
     generation_cost = cp.sum(cp.multiply(c, p))
-    imbalance_cost = mu_P * cp.sum(delta_P) + mu_Q * cp.sum(delta_Q)
+    imbalance_cost = mu_P * cp.sum(delta_P) #+ mu_Q * cp.sum(delta_Q)
     objective = cp.Minimize(generation_cost + imbalance_cost)
 
     all_constraints = [con for group in constraints.values() for con in group]
@@ -334,7 +334,7 @@ def formulate_vpp_problem(
         "L_{ij,t}": L_e,
         "V_{i,t}": V,
         "delta^P_{i,t}": delta_P,
-        "delta^Q_{i,t}": delta_Q,
+        # "delta^Q_{i,t}": delta_Q,
         "P^{ch}_{j,t}": P_ch,
         "P^{dis}_{j,t}": P_dis,
         "P^{batt}_{j,t}": P_batt,

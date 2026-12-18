@@ -823,43 +823,43 @@ def main(date_string):
     results_list = []
     for file in json_files:
         results_dict = get_results_dict(file)
-        # # if results_dict['status'] != 'optimal':
-        # #     print(f"File {file} has status {results_dict['status']}")
-        # plot_battery_dispatch_3d(results_dict,OUT_PATH,normalize=False,filter_small_nodes=False)
-        # try:
-        #     plot_transmission_congestion(results_dict,OUT_PATH,filter_small_nodes=True)
-        # except Exception as e:
-        #     print(f"Error plotting transmission congestion: {e}")
-        #     print(file)
-        # plot_slack_3d(results_dict, OUT_PATH, normalize=False, filter_small_nodes=False)
-        # plot_generic_value(
-        # results_dict, OUT_PATH, 's_{i,t}', dict_key="variables", filter_small_nodes=False
-        # )
+        # if results_dict['status'] != 'optimal':
+        #     print(f"File {file} has status {results_dict['status']}")
+        plot_battery_dispatch_3d(results_dict,OUT_PATH,normalize=False,filter_small_nodes=False)
+        try:
+            plot_transmission_congestion(results_dict,OUT_PATH,filter_small_nodes=False)
+        except Exception as e:
+            print(f"Error plotting transmission congestion: {e}")
+            print(file)
+        plot_slack_3d(results_dict, OUT_PATH, normalize=False, filter_small_nodes=False)
+        plot_generic_value(
+        results_dict, OUT_PATH, 's_{i,t}', dict_key="variables", filter_small_nodes=False
+        )
         results_list.append(results_dict)
     
 
-    print_binding_constraints(results_list[5], threshold=1e-3)
-    # for interestNode in range(14):
-    #     try:
-    #         plot_node_dispatch_and_slack(results_list, interestNode, OUT_PATH)
-    #     except Exception:
-    #         pass
-    #     try:
-    #         plot_node_voltage_by_capacity(results_list, interestNode, OUT_PATH)
-    #     except Exception:
-    #         pass
-    #     try:
-    #         plot_node_dispatch_by_capacity(results_list, interestNode, OUT_PATH)
-    #     except Exception:
-    #         pass
-    #     try:
-    #         plot_node_slack_by_capacity(results_list, interestNode, OUT_PATH, normalize=False)
-    #     except Exception:
-    #         pass
+    # print_binding_constraints(results_list[5], threshold=1e-3)
+    for interestNode in range(14):
+        try:
+            plot_node_dispatch_and_slack(results_list, interestNode, OUT_PATH)
+        except Exception:
+            pass
+        try:
+            plot_node_voltage_by_capacity(results_list, interestNode, OUT_PATH)
+        except Exception:
+            pass
+        try:
+            plot_node_dispatch_by_capacity(results_list, interestNode, OUT_PATH)
+        except Exception:
+            pass
+        try:
+            plot_node_slack_by_capacity(results_list, interestNode, OUT_PATH, normalize=False)
+        except Exception:
+            pass
     
-    # plot_objective_vs_capacity(results_list,OUT_PATH)
-    # plot_capacity_allocation(results_list,OUT_PATH)
-    # plot_node_profit_by_capacity(results_list,price_df, OUT_PATH)
+    plot_objective_vs_capacity(results_list,OUT_PATH)
+    plot_capacity_allocation(results_list,OUT_PATH)
+    plot_node_profit_by_capacity(results_list,price_df, OUT_PATH)
     return
 
 
